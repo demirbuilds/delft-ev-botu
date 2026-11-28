@@ -1,6 +1,6 @@
 # Delft oda bildirim botu
 
-ROOM (roommatch.nl, DUWO; geçici/short stay kiralamalar dahil), Plaza ve Xior'da yeni bir **Delft** ilanı ya da boş oda çıkınca Telegram'a mesaj atar. Her mesajda TU Delft EEMCS binasına tahmini bisiklet süresi yazar; 15 dk ve altı ⭐ ile işaretlenir.
+ROOM (roommatch.nl, DUWO; geçici/short stay kiralamalar dahil) ve Plaza'da yeni bir **Delft** ilanı ya da boş oda çıkınca Telegram'a mesaj atar. Her mesajda TU Delft EEMCS binasına tahmini bisiklet süresi yazar; 15 dk ve altı ⭐ ile işaretlenir.
 Başvuru yapmaz, giriş yapmaz, şifre istemez. Sadece sitelerin herkese açık ilan listesini (JSON) okur.
 
 ## Kurulum (yaklaşık 10 dakika, bilgisayarına bir şey kurman gerekmiyor)
@@ -47,7 +47,7 @@ GitHub'ın kendi zamanlayıcısı yaklaşık 15 dakikada bir çalıştırır, am
 Token süresi dolunca (ör. 90 gün) aynı adımlarla yenisini oluşturup cron-job.org'daki başlığı güncelle.
 
 ## Bilmen gerekenler
-- Xior'un gerçek boş oda sorgusu bot korumasının (Cloudflare) arkasında; bot onu atlatmaz. Sadece oda tipinin "No rooms available" durumundan çıkmasını bildirir, müsaitliğe sayfadan bakarsın.
+- Xior desteği kodda var ama varsayılan olarak kapalı: Xior'un sitesi GitHub sunucularını bot koruması (Cloudflare) ile engelliyor ve bot bunu atlatmaz. Kendi bilgisayarında `XIOR=1 python3 bot.py` ile çalışır.
 - Bisiklet süresi kuş uçuşu mesafeden tahmin edilir, gerçek rota birkaç dakika farklı olabilir.
 - "Seçim: ilk gelen alır" yazan ilanlarda (reactiedatum) hız önemli; bildirim gelince hemen başvur.
 - "kayıt süresine göre" ilanlarda kayıt süresi uzun olan kazanır; yine de başvurmak bedava.

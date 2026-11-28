@@ -11,6 +11,7 @@ Ortam degiskenleri:
   MAX_RENT            Istege bagli, toplam kira ust siniri (EUR)
   STATE_FILE          Gorulen ilanlar dosyasi (varsayilan: seen.json)
   DRY_RUN=1           Telegram'a gondermek yerine ekrana yazar
+  XIOR=1              Xior Delft sayfalarini da izle (GitHub'da engelleniyor)
 """
 import html
 import json
@@ -251,7 +252,10 @@ def main():
     seen = seen or {}
 
     sources = [(s["name"], (lambda s=s: zig_source(s, cities, max_rent))) for s in ZIG_SOURCES]
-    sources.append(("Xior", lambda: xior_source(cities, max_rent)))
+    # Xior, GitHub sunucularini Cloudflare ile engelliyor (403). Kendi bilgisayarinda
+    # calistirirsan XIOR=1 ile acabilirsin.
+    if os.environ.get("XIOR") == "1":
+        sources.append(("Xior", lambda: xior_source(cities, max_rent)))
 
     new_msgs, current, errors = [], 0, []
     for name, fn in sources:
