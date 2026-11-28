@@ -2,7 +2,8 @@ name: Delft ilan kontrolu
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # her 10 dakikada bir (GitHub bazen birkac dakika gecikir)
+    - cron: "*/15 * * * *"   # yedek: GitHub kendi zamanlayicisi (gecikebilir)
+  # Asil tetikleme: cron-job.org her 5 dakikada workflow_dispatch gonderir (README)
   workflow_dispatch:         # elle calistirma dugmesi
 
 concurrency:
