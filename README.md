@@ -18,7 +18,7 @@ Başvuru yapmaz, giriş yapmaz, şifre istemez. Sadece sitelerin herkese açık 
    - `TELEGRAM_BOT_TOKEN` = BotFather token'ı
    - `TELEGRAM_CHAT_ID` = chat id
 4. (İsteğe bağlı) aynı sayfada **Variables** sekmesi:
-   - `MAX_RENT` = ör. `800` (bu tutarın üstündeki ilanları bildirmez)
+   - `MAX_RENT` = kira üst sınırı, varsayılan `1100` (bu tutarın üstündeki ilanları bildirmez)
    - `CITIES` = ör. `Delft,Rijswijk` (varsayılan sadece Delft)
 5. **Actions** sekmesi → "Delft ilan kontrolu" → **Run workflow**. Telegram'a "✅ Bot çalışıyor" mesajı gelmeli.
 

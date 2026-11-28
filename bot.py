@@ -83,8 +83,12 @@ def is_relevant(x, cities, max_rent):
 def fmt(src, x):
     addr = " ".join(p for p in [x.get("street"), x.get("houseNumber"), x.get("houseNumberAddition")] if p)
     model = ((x.get("model") or {}).get("modelCategorie") or {}).get("code", "")
+    if model == "reactiedatum":
+        head = f"⚡⚡ <b>DİREKT KİRALAMA – İLK GELEN ALIR – {src['name']}</b>\nHemen başvur!"
+    else:
+        head = f"🏠 <b>Yeni ilan – {src['name']}</b>"
     lines = [
-        f"🏠 <b>Yeni ilan – {src['name']}</b>",
+        head,
         f"{addr}, {city_of(x)}",
         f"💶 €{x.get('totalRent')} / ay" + (f"  ·  {x['areaDwelling']} m²" if x.get("areaDwelling") else ""),
     ]
