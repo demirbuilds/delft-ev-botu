@@ -11,6 +11,7 @@ Ortam degiskenleri:
   MAX_RENT            Istege bagli, toplam kira ust siniri (EUR)
   STATE_FILE          Gorulen ilanlar dosyasi (varsayilan: seen.json)
   DRY_RUN=1           Telegram'a gondermek yerine ekrana yazar
+  MAX_BIKE_MIN        Istege bagli, EEMCS'e en fazla bu kadar dk bisiklet
   XIOR=1              Xior Delft sayfalarini da izle (GitHub'da engelleniyor)
 """
 import html
@@ -97,9 +98,13 @@ def city_of(x):
     return ((x.get("city") or {}).get("name") or x.get("gemeenteGeoLocatieNaam") or "").strip()
 
 
-def zig_relevant(x, cities, max_rent):
+def zig_relevant(x, cities, max_rent, max_bike=None):
     if city_of(x).lower() not in cities:
         return False
+    if max_bike:
+        m = bike_minutes(x.get("latitude"), x.get("longitude"))
+        if m is not None and m > max_bike:
+            return False
     if (x.get("dwellingType") or {}).get("categorie") == "voorVoertuig":  # park yeri vb.
         return False
     if (x.get("rentBuy") or "Huur") != "Huur":
@@ -139,11 +144,11 @@ def zig_message(src, x):
     return "\n".join(lines)
 
 
-def zig_source(src, cities, max_rent):
+def zig_source(src, cities, max_rent, max_bike=None):
     """(anahtar, durum, mesaj) listesi dondurur."""
     out = []
     for x in zig_fetch_all(src):
-        if zig_relevant(x, cities, max_rent):
+        if zig_relevant(x, cities, max_rent, max_bike):
             out.append((f"{src['name']}:{x.get('id')}", "open", zig_message(src, x)))
     return out
 
@@ -242,6 +247,7 @@ def send(text):
 def main():
     cities = {c.strip().lower() for c in os.environ.get("CITIES", "Delft").split(",") if c.strip()}
     max_rent = float(os.environ["MAX_RENT"]) if os.environ.get("MAX_RENT") else None
+    max_bike = float(os.environ["MAX_BIKE_MIN"]) if os.environ.get("MAX_BIKE_MIN") else None
     state_file = os.environ.get("STATE_FILE", "seen.json")
     try:
         with open(state_file) as f:
@@ -251,7 +257,7 @@ def main():
     first_run = seen is None
     seen = seen or {}
 
-    sources = [(s["name"], (lambda s=s: zig_source(s, cities, max_rent))) for s in ZIG_SOURCES]
+    sources = [(s["name"], (lambda s=s: zig_source(s, cities, max_rent, max_bike))) for s in ZIG_SOURCES]
     # Xior, GitHub sunucularini Cloudflare ile engelliyor (403). Kendi bilgisayarinda
     # calistirirsan XIOR=1 ile acabilirsin.
     if os.environ.get("XIOR") == "1":
