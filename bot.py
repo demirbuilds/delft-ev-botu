@@ -99,15 +99,29 @@ def city_of(x):
     return ((x.get("city") or {}).get("name") or x.get("gemeenteGeoLocatieNaam") or "").strip()
 
 
+def norm(t):
+    return re.sub(r"[^a-z]", "", (t or "").lower())
+
+
+PRIORITY_STREETS = {norm(t) for t in os.environ.get("PRIORITY_STREETS", "Van Embdenstraat").split(",") if t.strip()}
+
+
+def is_priority(x):
+    """Hedef sokak: kira/bisiklet filtresine takilmadan her zaman bildirilir."""
+    return norm(x.get("street")) in PRIORITY_STREETS
+
+
 def zig_relevant(x, cities, max_rent, max_bike=None):
     if city_of(x).lower() not in cities:
         return False
+    if (x.get("dwellingType") or {}).get("categorie") == "voorVoertuig":  # park yeri vb.
+        return False
+    if is_priority(x):
+        return True
     if max_bike:
         m = bike_minutes(x.get("latitude"), x.get("longitude"))
         if m is not None and m > max_bike:
             return False
-    if (x.get("dwellingType") or {}).get("categorie") == "voorVoertuig":  # park yeri vb.
-        return False
     if (x.get("rentBuy") or "Huur") != "Huur":
         return False
     if max_rent and (x.get("totalRent") or 0) > max_rent:
@@ -119,7 +133,9 @@ def zig_message(src, x):
     addr = " ".join(p for p in [x.get("street"), x.get("houseNumber"), x.get("houseNumberAddition")] if p)
     model = ((x.get("model") or {}).get("modelCategorie") or {}).get("code", "")
     mins, bike = bike_line(x.get("latitude"), x.get("longitude"))
-    if model == "reactiedatum":
+    if is_priority(x):
+        head = f"🎯🎯 <b>HEDEF SOKAK: {x.get('street')} – {src['name']}</b>\nHemen bak!"
+    elif model == "reactiedatum":
         head = f"⚡⚡ <b>DİREKT KİRALAMA – İLK GELEN ALIR – {src['name']}</b>\nHemen başvur!"
     else:
         head = f"🏠 <b>Yeni ilan – {src['name']}</b>"
