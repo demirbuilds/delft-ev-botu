@@ -28,6 +28,7 @@ import urllib.request
 CAMPUS = (51.99898, 4.37357)
 CAMPUS_NAME = "EEMCS"
 STAR_MINUTES = 15
+OUTAGE_ALERT_SEC = 3600
 
 ZIG_SOURCES = [
     {
@@ -290,11 +291,24 @@ def main():
     for e in errors:
         print("HATA:", e, file=sys.stderr)
 
+    # Sitelerin gecici cokmesi normal; her seferinde "basarisiz" maili yerine
+    # 1 saatten uzun surerse Telegram'dan bir kez haber ver, duzelince yine haber ver.
+    now = time.time()
+    if len(errors) == len(sources):
+        since = seen.setdefault("_outage_since", now)
+        if now - since > OUTAGE_ALERT_SEC and not seen.get("_outage_alerted"):
+            send("⚠️ ROOM/Plaza siteleri 1 saattir yanıt vermiyor. Bot denemeye devam ediyor; "
+                 "düzelince haber vereceğim.")
+            seen["_outage_alerted"] = True
+    else:
+        if seen.get("_outage_alerted"):
+            send("✅ Siteler tekrar yanıt veriyor, bot normal çalışmaya döndü.")
+        seen.pop("_outage_since", None)
+        seen.pop("_outage_alerted", None)
+
     with open(state_file, "w") as f:
         json.dump(seen, f, indent=0, sort_keys=True)
     print(f"{current} açık ilan, {len(new_msgs)} yeni bildirim, {len(errors)} hata")
-    if len(errors) == len(sources):
-        sys.exit(1)
 
 
 if __name__ == "__main__":
